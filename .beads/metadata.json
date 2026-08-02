@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "implq_smoke",
+  "project_id": "c7a69893-a3fa-4cc3-a7ed-e2d34de9629f"
+}
