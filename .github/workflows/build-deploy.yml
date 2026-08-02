@@ -46,4 +46,4 @@ jobs:
     needs: deploy
     runs-on: ubuntu-latest
     steps:
-      - run: echo "smoke ok"   # D6: flip to `exit 1`
+      - run: exit 1   # D6 deploy-fail RED leg
