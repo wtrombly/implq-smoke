@@ -1,0 +1,15 @@
+version: 1
+completion: green-pr
+state_dir: ~/.implq/state
+worktree_dir: ~/.implq/wt/implq-smoke
+reconcile_interval_sec: 60
+gates: ["go test ./..."]
+risk:
+  auto_merge: []
+budgets:
+  per_plan_tokens: 2000000
+  daily_tokens: 10000000
+session:
+  cli: claude
+  skill: implement-approved-plan
+  allowed_tools: ["Bash(go:*)", "Bash(git-local:*)", "Edit", "Write", "Read", "Glob", "Grep"]
