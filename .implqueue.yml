@@ -8,7 +8,7 @@ risk:
   auto_merge: []
 budgets:
   per_plan_tokens: 2000000
-  daily_tokens: 1
+  daily_tokens: 10000000
 session:
   cli: claude
   skill: implement-approved-plan
