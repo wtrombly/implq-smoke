@@ -1,0 +1,49 @@
+name: build-deploy
+on:
+  push:
+    branches: [main]
+jobs:
+  test:                        # gates deploy — verified-dev onboard-check requires it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24" }
+      - run: go test ./...
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: echo "deploy dev"
+      # Publish the environment-identity endpoint this SHA "deployed" (implq-n7x).
+      # The identity probe requires the endpoint's revision to equal the driven
+      # repo's origin/main, so a stale endpoint correctly refuses. Skipped when
+      # IDENTITY_DEPLOY_KEY is absent (green-pr/merged runs need no endpoint) —
+      # 15-identity-endpoint.sh sets it for the ac-verified leg.
+      - name: publish environment identity
+        if: ${{ env.IDENTITY_DEPLOY_KEY != '' }}
+        env:
+          IDENTITY_DEPLOY_KEY: ${{ secrets.IDENTITY_DEPLOY_KEY }}
+          IDENTITY_REPO: ${{ vars.IDENTITY_REPO }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && printf '%s\n' "$IDENTITY_DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          git clone -q "git@github.com:${IDENTITY_REPO}.git" pages
+          mkdir -p pages/.well-known
+          # .nojekyll: a Pages user site runs Jekyll, which EXCLUDES dotfiles — so
+          # .well-known/ would never publish and the probe would 404 forever.
+          touch pages/.nojekyll
+          printf '{"revision":"%s","environment":"dev"}\n' "$GITHUB_SHA" > pages/.well-known/implq-deployment
+          cd pages
+          git -c user.name=implq -c user.email=implq@local add -A .well-known .nojekyll
+          git -c user.name=implq -c user.email=implq@local diff --cached --quiet || \
+            git -c user.name=implq -c user.email=implq@local commit -qm "deploy $GITHUB_SHA"
+          git push -q origin HEAD
+  e2e-smoke:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "smoke ok"   # D6: flip to `exit 1`
