@@ -1,11 +1,11 @@
 version: 1
-completion: green-pr
+completion: verified-dev
 state_dir: ~/.implq/state
 worktree_dir: ~/.implq/wt/implq-smoke
 reconcile_interval_sec: 60
 gates: ["go test ./..."]
 risk:
-  auto_merge: []
+  auto_merge: [low]
 budgets:
   per_plan_tokens: 2000000
   daily_tokens: 10000000
@@ -13,3 +13,6 @@ session:
   cli: claude
   skill: implement-approved-plan
   allowed_tools: ["Bash(go:*)", "Bash(git-local:*)", "Edit", "Write", "Read", "Glob", "Grep"]
+deploy:
+  workflow: build-deploy.yml
+  smoke_job: e2e-smoke
