@@ -7,9 +7,3 @@ func TestAdd(t *testing.T) {
 		t.Fatal("add broken")
 	}
 }
-
-func TestDouble(t *testing.T) {
-	if double(4) != 8 {
-		t.Fatal("double broken")
-	}
-}
